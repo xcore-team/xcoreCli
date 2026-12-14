@@ -38,4 +38,5 @@ package = true
 [dependency-groups]
 dev = [
     "mkdocs-material>=9.7.6",
+    "pytest>=9.2.0",
 ]

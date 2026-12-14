@@ -73,8 +73,10 @@ key; rate plugins from the XCoreHub dashboard.
   updates that snapshot.
 
 ### `plugin update`  Maintenance
-- `update check`: Check for new versions.
-- `update apply`: Apply updates (--all, --dry-run).
+- `update check`: Check for new versions (one batched request; flags
+  yanked/withdrawn installed versions).
+- `update apply`: Apply updates (--all, --dry-run, --version); verifies the
+  signature and code fingerprint, restores the previous version on failure.
 
 ### `plugin runtime`  Control
 - `runtime load`: Activate a plugin.
@@ -106,6 +108,8 @@ confused with `xcli services`/`xcli manager services` (local runtime).
 - `service remove`: Uninstall an extension.
 - `service install`: Install from marketplace.
 - `service versions`: List marketplace versions.
+- `service update check` / `service update apply`: Same as `plugin update`, for
+  service extensions.
 
 ### `service marketplace`  Discovery
 - `marketplace browse`: List published extensions (`--sort newest|installs|rating`).
