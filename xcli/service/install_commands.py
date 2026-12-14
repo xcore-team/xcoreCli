@@ -40,7 +40,7 @@ def _handle_http_error(resp: httpx.Response, name: str) -> None:
     raise typer.Exit(1)
 
 
-def _marketplace_install(name: str, version: str) -> None:
+def _marketplace_install(name: str, version: str, expected_merkle: Optional[str] = None) -> None:
     import io
     import zipfile
 
@@ -79,6 +79,20 @@ def _marketplace_install(name: str, version: str) -> None:
         raise typer.Exit(1)
 
     console.print(f'[green]✓[/green] HMAC signature verified — [dim]{x_service}[/dim]')
+
+    # Empreinte du code : le marketplace a vérifié que le zipball correspond au
+    # code validé par son pipeline et l'annonce dans X-Merkle-Root. Lors d'une
+    # mise à jour, elle doit être celle annoncée par /updates.
+    x_merkle = resp.headers.get('X-Merkle-Root')
+    if expected_merkle and x_merkle != expected_merkle:
+        console.print(
+            f'[red bold]✗ Unexpected code fingerprint for {{x_service}}.[/red bold]\n'
+            f'[red]Expected {expected_merkle[:16]}…, got {(x_merkle or "none")[:16]}… — '
+            'installation cancelled, no files extracted.[/red]'
+        )
+        raise typer.Exit(1)
+    if x_merkle:
+        console.print(f'[green]✓[/green] Code fingerprint verified by the marketplace — [dim]{x_merkle[:16]}…[/dim]')
 
     services_root = services_dir()
     dest = services_root / name
